@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['booking_code', 'guest_id', 'room_id', 'check_in_date', 'check_out_date', 'status', 'extra_beds', 'extra_bed_charge', 'total_price'])]
+#[Fillable(['booking_code', 'guest_id', 'room_id', 'check_in_date', 'check_out_date', 'status', 'extra_beds', 'extra_bed_charge', 'total_price', 'deposit_type', 'deposit_amount', 'deposit_status'])]
 class Booking extends Model
 {
     /**
@@ -24,6 +24,7 @@ class Booking extends Model
             'extra_beds' => 'integer',
             'extra_bed_charge' => 'decimal:2',
             'total_price' => 'decimal:2',
+            'deposit_amount' => 'decimal:2',
         ];
     }
 

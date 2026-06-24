@@ -1,6 +1,19 @@
 <x-app-layout>
     <x-slot name="title">Reports & Hotel Performance</x-slot>
 
+    <!-- Role Portal Highlights -->
+    @if(auth()->user()->isFB())
+        <div class="mb-8 p-6 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-400">
+            <h3 class="font-bold text-lg mb-2">F&B Department Summary</h3>
+            <p class="text-sm text-slate-350">Total F&B orders processed: <strong class="text-slate-100">{{ $fbTotalOrders }} orders</strong> (with {{ $fbDeliveredOrders }} delivered). Total generated F&B revenue: <strong class="text-teal-350">Rp {{ number_format($fbTotalRevenue, 0, ',', '.') }}</strong>.</p>
+        </div>
+    @elseif(auth()->user()->isHK())
+        <div class="mb-8 p-6 rounded-2xl bg-violet-500/10 border border-violet-500/20 text-violet-400">
+            <h3 class="font-bold text-lg mb-2">Housekeeping Department Summary</h3>
+            <p class="text-sm text-slate-350">Total Laundry service revenue: <strong class="text-slate-100">Rp {{ number_format($totalLaundryRevenue, 0, ',', '.') }}</strong>. Incident damage penalties collected: <strong class="text-rose-400">Rp {{ number_format($totalDamageRevenue, 0, ',', '.') }}</strong>. Active room status highlights: <span class="text-rose-350">{{ $roomStatusCounts['dirty'] ?? 0 }} dirty</span> and <span class="text-violet-350">{{ $roomStatusCounts['cleaning'] ?? 0 }} cleaning</span> rooms.</p>
+        </div>
+    @endif
+
     <!-- Top Summary Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <!-- Revenue Card -->

@@ -51,7 +51,7 @@
                         O
                     </div>
                     <div>
-                        <h1 class="font-extrabold text-2xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-400">HOTEL OVVO</h1>
+                        <h1 class="font-extrabold text-2xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-400">HOTEL AYLA</h1>
                         <p class="text-xs text-slate-400">Premium Hotel Management</p>
                     </div>
                 </div>
@@ -202,16 +202,26 @@
                 Grand Total: Rp {{ number_format($grandTotal, 0, ',', '.') }}
             </div>
             
-            <div class="mt-4">
+            <div class="mt-4 flex flex-wrap gap-2">
                 <span class="px-3 py-1 text-xs rounded-full font-bold uppercase tracking-wider {{ $booking->payment->status === 'paid' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20' }}">
                     Payment Status: {{ $booking->payment->status }} ({{ strtoupper($booking->payment->method) }})
+                </span>
+                <span class="px-3 py-1 text-xs rounded-full font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+                    Deposit: 
+                    @if ($booking->deposit_type === 'identity_card')
+                        KTP Ditahan ({{ $booking->deposit_status }})
+                    @elseif ($booking->deposit_type === 'money')
+                        Cash Rp {{ number_format($booking->deposit_amount, 0, ',', '.') }} ({{ $booking->deposit_status }})
+                    @else
+                        None
+                    @endif
                 </span>
             </div>
         </div>
 
         <!-- Footer Note -->
         <div class="text-center text-xs text-slate-500 mt-12 border-t border-slate-800 pt-6">
-            Thank you for staying at Hotel OvvO. We hope you had a pleasant experience!
+            Thank you for staying at Hotel AYLA. We hope you had a pleasant experience!
         </div>
     </div>
 </body>

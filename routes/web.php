@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FoodBeverageController;
 use App\Http\Controllers\FrontOfficeController;
 use App\Http\Controllers\HousekeepingController;
-use App\Http\Controllers\FoodBeverageController;
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,9 +15,10 @@ Route::get('/', function () {
 
 // Authenticated Routes
 Route::middleware(['auth'])->group(function () {
-    
+
     // Redirect dashboard root to role dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/notifications/{notification}/read', [DashboardController::class, 'markNotificationRead'])->name('notifications.read');
 
     // Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -52,6 +53,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/rooms/{room}/start-cleaning', [HousekeepingController::class, 'startCleaning'])->name('rooms.start_cleaning');
         Route::post('/rooms/{room}/finish-cleaning', [HousekeepingController::class, 'finishCleaning'])->name('rooms.finish_cleaning');
         Route::post('/rooms/{room}/maintenance', [HousekeepingController::class, 'startMaintenance'])->name('rooms.maintenance');
+        Route::post('/rooms/{room}/update-status', [HousekeepingController::class, 'updateRoomStatus'])->name('rooms.update_status');
         Route::post('/inspections/{inspection}/complete', [HousekeepingController::class, 'completeInspection'])->name('inspections.complete');
         Route::post('/laundry/{laundry}/update', [HousekeepingController::class, 'updateLaundry'])->name('laundry.update');
     });
@@ -65,8 +67,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/orders/{order}/update', [FoodBeverageController::class, 'updateOrder'])->name('orders.update');
     });
 
-    // 5. Reports (Role 1 or 2 - Admin or FO)
-    Route::middleware(['role:1,2'])->prefix('reports')->name('reports.')->group(function () {
+    // 5. Reports (Role 1, 2, 3, 4 - All Roles)
+    Route::middleware(['role:1,2,3,4'])->prefix('reports')->name('reports.')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('index');
     });
 });

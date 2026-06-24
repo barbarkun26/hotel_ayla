@@ -21,13 +21,31 @@
                                     <p class="text-lg font-bold text-slate-200">Room {{ $order->room->room_number }}</p>
                                     <p class="text-xs text-slate-400">Guest: <strong class="text-slate-300">{{ $order->booking->guest->name }}</strong></p>
                                 </div>
-                                <span class="px-2.5 py-0.5 text-[10px] rounded font-bold uppercase tracking-wider {{ $order->status === 'pending' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse' : 'bg-violet-500/10 text-violet-400 border border-violet-500/20' }}">
-                                    {{ $order->status }}
+                                @php
+                                    $badgeColor = match($order->status) {
+                                        'pending' => 'bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse',
+                                        'accepted' => 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+                                        'processing' => 'bg-violet-500/10 text-violet-400 border border-violet-500/20',
+                                        'delivered' => 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+                                        'cancelled' => 'bg-slate-800 text-slate-500 border border-slate-700',
+                                        default => 'bg-slate-800 text-slate-400',
+                                    };
+                                    $displayStatus = match($order->status) {
+                                        'pending' => 'Baru',
+                                        'accepted' => 'Terima',
+                                        'processing' => 'Proses',
+                                        'delivered' => 'Delivery',
+                                        'cancelled' => 'Batal',
+                                        default => $order->status,
+                                    };
+                                @endphp
+                                <span class="px-2.5 py-0.5 text-[10px] rounded font-bold uppercase tracking-wider {{ $badgeColor }}">
+                                    {{ $displayStatus }}
                                 </span>
                             </div>
 
                             <!-- Order Items list -->
-                            <div class="p-3 bg-slate-950/50 border border-slate-850 rounded-xl space-y-2 text-xs">
+                            <div class="p-3 bg-slate-950/50 border border-slate-855 rounded-xl space-y-2 text-xs">
                                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 border-b border-slate-800/60 pb-1">Items Ordered</p>
                                 @foreach ($order->items as $item)
                                     <div class="flex justify-between items-center text-slate-200">
@@ -45,17 +63,25 @@
                                     @if ($order->status === 'pending')
                                         <form method="POST" action="{{ route('fb.orders.update', $order->id) }}">
                                             @csrf
-                                            <input type="hidden" name="status" value="preparing">
-                                            <button type="submit" class="bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition">
-                                                Prepare
+                                            <input type="hidden" name="status" value="accepted">
+                                            <button type="submit" class="bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition text-[11px]">
+                                                Terima
                                             </button>
                                         </form>
-                                    @elseif ($order->status === 'preparing')
+                                    @elseif ($order->status === 'accepted')
+                                        <form method="POST" action="{{ route('fb.orders.update', $order->id) }}">
+                                            @csrf
+                                            <input type="hidden" name="status" value="processing">
+                                            <button type="submit" class="bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition text-[11px]">
+                                                Proses
+                                            </button>
+                                        </form>
+                                    @elseif ($order->status === 'processing')
                                         <form method="POST" action="{{ route('fb.orders.update', $order->id) }}">
                                             @csrf
                                             <input type="hidden" name="status" value="delivered">
-                                            <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition">
-                                                Deliver
+                                            <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition text-[11px]">
+                                                Delivery
                                             </button>
                                         </form>
                                     @endif
@@ -63,8 +89,8 @@
                                     <form method="POST" action="{{ route('fb.orders.update', $order->id) }}">
                                         @csrf
                                         <input type="hidden" name="status" value="cancelled">
-                                        <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-750 px-3 py-1.5 rounded-lg font-medium transition">
-                                            Cancel
+                                        <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-rose-450 border border-slate-750 px-3 py-1.5 rounded-lg font-medium transition text-[11px]">
+                                            Batal
                                         </button>
                                     </form>
                                 </div>
@@ -78,7 +104,22 @@
 
             <!-- F&B Order History -->
             <div class="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 backdrop-blur-xl">
-                <h2 class="text-xl font-bold text-slate-100 mb-6">Recent Deliveries Log</h2>
+                <h2 class="text-xl font-bold text-slate-100 mb-4">Hari Ini (Purchases & History)</h2>
+                
+                <div class="grid grid-cols-3 gap-4 mb-6 text-center text-xs">
+                    <div class="p-3.5 rounded-xl bg-slate-950/40 border border-slate-850">
+                        <p class="text-slate-400 font-medium">Hari Ini</p>
+                        <p class="text-lg font-bold text-teal-400 mt-1">{{ $todayOrdersCount }} Order</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950/40 border border-slate-850">
+                        <p class="text-slate-400 font-medium">Selesai</p>
+                        <p class="text-lg font-bold text-emerald-400 mt-1">{{ $todayCompletedCount }} Kirim</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950/40 border border-slate-850">
+                        <p class="text-slate-400 font-medium">Pendapatan</p>
+                        <p class="text-sm font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-400 mt-1">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</p>
+                    </div>
+                </div>
                 <div class="space-y-3 max-h-[30rem] overflow-y-auto pr-1">
                     @forelse ($orderHistory as $hist)
                         <div class="p-3.5 rounded-xl bg-slate-950/20 border border-slate-800/80 text-xs flex justify-between items-center">

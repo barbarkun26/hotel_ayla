@@ -2,23 +2,21 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
-use App\Models\Role;
-use App\Models\RoomType;
-use App\Models\Room;
-use App\Models\FoodMenu;
-use App\Models\Guest;
 use App\Models\Booking;
-use App\Models\Payment;
+use App\Models\FoodMenu;
 use App\Models\FoodOrder;
 use App\Models\FoodOrderItem;
-use App\Models\LaundryRequest;
+use App\Models\Guest;
 use App\Models\HousekeepingInspection;
-use Illuminate\Support\Facades\Hash;
+use App\Models\LaundryRequest;
+use App\Models\Payment;
+use App\Models\Role;
+use App\Models\Room;
+use App\Models\RoomType;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -41,30 +39,30 @@ class DatabaseSeeder extends Seeder
         // 2. Seed Users
         User::create([
             'role_id' => Role::ADMIN,
-            'name' => 'Admin OvvO',
-            'email' => 'admin@ovvo.com',
-            'password' => Hash::make('password'),
+            'name' => 'Admin Ayla',
+            'email' => 'admin@ayla.com',
+            'password' => Hash::make('12345678'),
         ]);
 
         User::create([
             'role_id' => Role::FRONT_OFFICE,
             'name' => 'FO Staff',
-            'email' => 'fo@ovvo.com',
-            'password' => Hash::make('password'),
+            'email' => 'fo@ayla.com',
+            'password' => Hash::make('12345678'),
         ]);
 
         User::create([
             'role_id' => Role::HOUSEKEEPING,
             'name' => 'HK Staff',
-            'email' => 'hk@ovvo.com',
-            'password' => Hash::make('password'),
+            'email' => 'hk@ayla.com',
+            'password' => Hash::make('12345678'),
         ]);
 
         User::create([
             'role_id' => Role::FOOD_BEVERAGE,
             'name' => 'FB Staff',
-            'email' => 'fb@ovvo.com',
-            'password' => Hash::make('password'),
+            'email' => 'fb@ayla.com',
+            'password' => Hash::make('12345678'),
         ]);
 
         // 3. Seed Room Types
@@ -127,7 +125,7 @@ class DatabaseSeeder extends Seeder
             ['room_number' => '106', 'room_type_id' => 2, 'status' => 'reserved', 'floor' => 1],
             ['room_number' => '107', 'room_type_id' => 2, 'status' => 'available', 'floor' => 1],
             ['room_number' => '108', 'room_type_id' => 2, 'status' => 'available', 'floor' => 1],
-            
+
             // Floor 2 (Deluxe & Studio)
             ['room_number' => '201', 'room_type_id' => 3, 'status' => 'occupied', 'floor' => 2],
             ['room_number' => '202', 'room_type_id' => 3, 'status' => 'available', 'floor' => 2],
@@ -135,7 +133,7 @@ class DatabaseSeeder extends Seeder
             ['room_number' => '204', 'room_type_id' => 3, 'status' => 'dirty', 'floor' => 2],
             ['room_number' => '205', 'room_type_id' => 4, 'status' => 'occupied', 'floor' => 2],
             ['room_number' => '206', 'room_type_id' => 4, 'status' => 'available', 'floor' => 2],
-            
+
             // Floor 3 (Suite & Connecting)
             ['room_number' => '301', 'room_type_id' => 5, 'status' => 'available', 'floor' => 3],
             ['room_number' => '302', 'room_type_id' => 5, 'status' => 'occupied', 'floor' => 3],

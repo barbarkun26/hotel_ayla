@@ -25,8 +25,17 @@
                                 <span class="text-[10px] px-2 py-0.5 rounded bg-slate-950/40 uppercase tracking-wider font-semibold">{{ $room->roomType->name }}</span>
                             </div>
                             
-                            <div class="text-xs">
+                            <div class="text-xs flex flex-wrap items-center justify-between gap-2 mt-1">
                                 <span>Status: <strong class="uppercase text-[11px] font-bold">{{ $room->status }}</strong></span>
+                                <form method="POST" action="{{ route('hk.rooms.update_status', $room->id) }}">
+                                    @csrf
+                                    <select name="status" onchange="this.form.submit()" class="bg-slate-950 border border-slate-850 text-[10px] text-slate-300 rounded px-1.5 py-0.5 focus:border-teal-500 focus:ring-0">
+                                        <option value="available" {{ $room->status === 'available' ? 'selected' : '' }}>Available</option>
+                                        <option value="dirty" {{ $room->status === 'dirty' ? 'selected' : '' }}>Dirty</option>
+                                        <option value="cleaning" {{ $room->status === 'cleaning' ? 'selected' : '' }}>Cleaning</option>
+                                        <option value="maintenance" {{ $room->status === 'maintenance' ? 'selected' : '' }}>Maintenance</option>
+                                    </select>
+                                </form>
                             </div>
 
                             <div class="mt-2 flex gap-1.5 justify-end">
@@ -123,21 +132,29 @@
                                 {{ $request->notes ?? 'No details provided.' }}
                             </p>
 
-                            <div class="flex items-center justify-between text-xs pt-1">
-                                <span class="text-slate-400">Charge: <strong class="text-slate-200">Rp {{ number_format($request->charge, 0, ',', '.') }}</strong></span>
+                             <div class="flex flex-col gap-2 pt-1">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-400">Charge: <strong class="text-slate-200">Rp {{ number_format($request->charge, 0, ',', '.') }}</strong></span>
+                                </div>
                                 
                                 @if ($request->status !== 'completed')
-                                    <form method="POST" action="{{ route('hk.laundry.update', $request->id) }}" class="flex items-center gap-1.5">
+                                    <form method="POST" action="{{ route('hk.laundry.update', $request->id) }}" class="flex flex-col gap-2 bg-slate-950/40 p-3 rounded-xl border border-slate-850 mt-1">
                                         @csrf
-                                        <select name="status" class="bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-lg px-2 py-1 focus:border-teal-500 focus:ring-0">
-                                            @if ($request->status === 'pending')
-                                                <option value="processing">Process</option>
-                                            @endif
-                                            <option value="completed">Complete</option>
-                                        </select>
-                                        <button type="submit" class="bg-teal-500 text-slate-950 px-2.5 py-1 rounded-lg font-bold text-xs transition hover:bg-teal-400">
-                                            Go
-                                        </button>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] uppercase text-slate-400 font-bold shrink-0">Biaya (Rp):</span>
+                                            <input type="number" name="charge" value="{{ $request->charge > 0 ? intval($request->charge) : '' }}" placeholder="Set harga..." required class="w-full bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-lg px-2.5 py-1 focus:border-teal-500 focus:ring-0">
+                                        </div>
+                                        <div class="flex items-center justify-between gap-1.5">
+                                            <select name="status" class="bg-slate-900 border border-slate-800 text-slate-200 text-[11px] rounded-lg px-2 py-1 focus:border-teal-500 focus:ring-0">
+                                                @if ($request->status === 'pending')
+                                                    <option value="processing">Process</option>
+                                                @endif
+                                                <option value="completed">Complete</option>
+                                            </select>
+                                            <button type="submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-3 py-1 rounded-lg font-bold text-[11px] transition">
+                                                Update
+                                            </button>
+                                        </div>
                                     </form>
                                 @endif
                             </div>

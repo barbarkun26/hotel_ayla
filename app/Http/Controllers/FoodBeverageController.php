@@ -2,44 +2,45 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 use App\Models\FoodMenu;
 use App\Models\FoodOrder;
+use App\Models\Notification;
+use App\Models\Role;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class FoodBeverageController extends Controller
 {
     /**
      * Display Food & Beverage dashboard.
-     *
-     * @param  Request  $request
-     * @return View
      */
     public function index(Request $request): View
     {
         $menus = FoodMenu::orderBy('category')->orderBy('name')->get();
-        
+
         $pendingOrders = FoodOrder::with(['room', 'booking.guest', 'items.menu'])
-            ->whereIn('status', ['pending', 'preparing'])
+            ->whereIn('status', ['pending', 'accepted', 'processing'])
             ->orderBy('id', 'asc')
             ->get();
 
+        // History of guest purchases/orders based on the current day
         $orderHistory = FoodOrder::with(['room', 'booking.guest', 'items.menu'])
-            ->whereIn('status', ['delivered', 'cancelled'])
+            ->whereDate('created_at', Carbon::today())
             ->orderBy('id', 'desc')
-            ->take(20)
             ->get();
 
-        return view('fb.dashboard', compact('menus', 'pendingOrders', 'orderHistory'));
+        // Calculate today's stats
+        $todayOrdersCount = FoodOrder::whereDate('created_at', Carbon::today())->count();
+        $todayCompletedCount = FoodOrder::whereDate('created_at', Carbon::today())->where('status', 'delivered')->count();
+        $todayRevenue = FoodOrder::whereDate('created_at', Carbon::today())->where('status', 'delivered')->sum('total_price');
+
+        return view('fb.dashboard', compact('menus', 'pendingOrders', 'orderHistory', 'todayOrdersCount', 'todayCompletedCount', 'todayRevenue'));
     }
 
     /**
      * Add new F&B menu item.
-     *
-     * @param  Request  $request
-     * @return RedirectResponse
      */
     public function storeMenu(Request $request): RedirectResponse
     {
@@ -60,10 +61,6 @@ class FoodBeverageController extends Controller
 
     /**
      * Update F&B menu item.
-     *
-     * @param  Request  $request
-     * @param  FoodMenu  $menu
-     * @return RedirectResponse
      */
     public function updateMenu(Request $request, FoodMenu $menu): RedirectResponse
     {
@@ -84,30 +81,30 @@ class FoodBeverageController extends Controller
 
     /**
      * Delete F&B menu item.
-     *
-     * @param  FoodMenu  $menu
-     * @return RedirectResponse
      */
     public function destroyMenu(FoodMenu $menu): RedirectResponse
     {
         $menu->delete();
+
         return redirect()->route('fb.dashboard')->with('success', 'Menu item deleted successfully!');
     }
 
     /**
      * Update F&B order status.
-     *
-     * @param  Request  $request
-     * @param  FoodOrder  $order
-     * @return RedirectResponse
      */
     public function updateOrder(Request $request, FoodOrder $order): RedirectResponse
     {
         $request->validate([
-            'status' => 'required|in:preparing,delivered,cancelled',
+            'status' => 'required|in:accepted,processing,delivered,cancelled',
         ]);
 
         $order->update(['status' => $request->status]);
+
+        // Send notification to Front Office
+        Notification::create([
+            'role_id' => Role::FRONT_OFFICE,
+            'message' => 'Status pesanan F&B Kamar '.$order->room->room_number.' diperbarui ke '.strtoupper($request->status),
+        ]);
 
         return redirect()->route('fb.dashboard')->with('success', 'Order status updated.');
     }

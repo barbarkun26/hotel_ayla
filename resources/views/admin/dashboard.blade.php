@@ -172,7 +172,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
-                    <input type="email" name="email" required placeholder="siti@ovvo.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 focus:border-teal-500 focus:ring-0 text-slate-200">
+                    <input type="email" name="email" required placeholder="siti@ayla.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 focus:border-teal-500 focus:ring-0 text-slate-200">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Login Password</label>
